@@ -1,5 +1,21 @@
 """MCP tool registry for ClawTeam."""
 
+from clawteam.mcp.tools.b2b import (
+    b2b_deal_add_negotiation_note,
+    b2b_deal_begin_negotiation,
+    b2b_deal_close_lost,
+    b2b_deal_close_won,
+    b2b_deal_create,
+    b2b_deal_get,
+    b2b_deal_list,
+    b2b_deal_match_suppliers,
+    b2b_deal_qualify,
+    b2b_deal_send_proposal,
+    b2b_revenue_snapshot,
+    b2b_score_lead,
+    b2b_supplier_list,
+    b2b_supplier_upsert,
+)
 from clawteam.mcp.tools.board import board_overview, board_team
 from clawteam.mcp.tools.cost import cost_summary
 from clawteam.mcp.tools.mailbox import (
@@ -26,6 +42,22 @@ from clawteam.mcp.tools.workspace import (
 )
 
 TOOL_FUNCTIONS = [
+    # B2B deal automation
+    b2b_score_lead,
+    b2b_deal_create,
+    b2b_deal_get,
+    b2b_deal_list,
+    b2b_deal_qualify,
+    b2b_deal_match_suppliers,
+    b2b_deal_begin_negotiation,
+    b2b_deal_add_negotiation_note,
+    b2b_deal_send_proposal,
+    b2b_deal_close_won,
+    b2b_deal_close_lost,
+    b2b_supplier_upsert,
+    b2b_supplier_list,
+    b2b_revenue_snapshot,
+    # Core team tools
     team_list,
     team_get,
     team_members_list,
