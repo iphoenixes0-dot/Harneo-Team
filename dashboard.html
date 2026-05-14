@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARNEO NEXUS PRIME — B2B Deal Automation OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #00ff41;
+  --cyan: #00d4ff;
+  --green-dim: #00cc34;
+  --cyan-dim: #00a8cc;
+  --green-glow: rgba(0,255,65,0.18);
+  --cyan-glow: rgba(0,212,255,0.18);
+  --bg: #020804;
+  --panel: #060e08;
+  --panel2: #091208;
+  --border: rgba(0,255,65,0.15);
+  --border-bright: rgba(0,255,65,0.4);
+  --text: #c8ffd4;
+  --text-dim: #4a7a52;
+  --red: #ff3a3a;
+  --amber: #ffaa00;
+  --font-mono: 'Space Mono', monospace;
+  --font-head: 'Rajdhani', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scrollbar-width:thin;scrollbar-color:var(--green-dim) var(--bg)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--green-dim);border-radius:2px}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SCANLINE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* GLOBAL GRID BACKGROUND */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.layout {
+  position: relative;
+  z-index: 1;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 0 12px 20px;
+}
+
+/* ═══════════════ TOP BAR ═══════════════ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-bright);
+  background: linear-gradient(180deg, rgba(0,255,65,0.04) 0%, transparent 100%);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-name {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--green);
+  text-shadow: 0 0 20px var(--green), 0 0 40px rgba(0,255,65,0.3);
+  line-height: 1;
+}
+
+.brand-name span {
+  color: var(--cyan);
+  text-shadow: 0 0 20px var(--cyan);
+}
+
+.brand-sub {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.topbar-center {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border: 1px solid var(--green-dim);
+  background: rgba(0,255,65,0.06);
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--green);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.5;transform:scale(0.7)}
+}
+
+.nav-items {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-item {
+  padding: 4px 12px;
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  font-weight: 600;
+}
+.nav-item:hover, .nav-item.active {
+  color: var(--green);
+  border-color: var(--border);
+  background: var(--green-glow);
+}
+
+.topbar-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+#live-clock {
+  font-size: 22px;
+  color: var(--cyan);
+  text-shadow: 0 0 15px var(--cyan);
+  letter-spacing: 3px;
+}
+
+#live-date {
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+/* ═══════════════ SECTION HEADERS ═══════════════ */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.section-label {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--text-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+}
+
+.section-badge {
+  font-size: 9px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  color: var(--green);
+  letter-spacing: 2px;
+}
+
+/* ═══════════════ PANEL BASE ═══════════════ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green-dim), transparent);
+}
+
+.panel:hover {
+  border-color: rgba(0,255,65,0.3);
+}
+
+.panel-title {
+  font-family: var(--font-head);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* ═══════════════ TELEMETRY ROW ═══════════════ */
+.telemetry-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.metric-card {
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  transition: all 0.3s;
+}
+
+.metric-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,255,65,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.metric-card:hover {
+  border-color: var(--border-bright);
+  box-shadow: 0 0 20px rgba(0,255,65,0.07), inset 0 0 20px rgba(0,255,65,0.02);
+}
+
+.metric-label {
+  font-family: var(--font-head);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.metric-value {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+  text-shadow: 0 0 15px rgba(0,255,65,0.4);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.metric-value.cyan { color: var(--cyan); text-shadow: 0 0 15px rgba(0,212,255,0.4); }
+.metric-value.amber { color: var(--amber); text-shadow: 0 0 15px rgba(255,170,0,0.4); }
+
+.metric-change {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.metric-change.up { color: var(--green); }
+.metric-change.down { color: var(--red); }
+
+.sparkline-wrap {
+  margin-top: 8px;
+  height: 28px;
+  position: relative;
+}
+
+.sparkline-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ═══════════════ KANBAN PIPELINE ═══════════════ */
+.kanban-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kanban-col {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 10px;
+  min-height: 180px;
+  position: relative;
+}
+
+.kanban-col.won { border-color: rgba(0,255,65,0.3); }
+.kanban-col.lost { border-color: rgba(255,58,58,0.2); }
+.kanban-col.negotiating { border-color: rgba(0,212,255,0.3); }
+
+.kanban-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.kanban-stage {
+  font-family: var(--font-head);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.kanban-count {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(0,255,65,0.4);
+  line-height: 1;
+}
+
+.kanban-count.won-c { color: var(--green); }
+.kanban-count.lost-c { color: var(--red); text-shadow: 0 0 10px rgba(255,58,58,0.4); }
+.kanban-count.cyan-c { color: var(--cyan); text-shadow: 0 0 10px rgba(0,212,255,0.4); }
+
+.deal-card {
+  background: rgba(0,255,65,0.03);
+  border: 1px solid rgba(0,255,65,0.1);
+  border-left: 2px solid var(--green-dim);
+  padding: 6px 8px;
+  margin-bottom: 5px;
+  font-size: 9px;
+}
+
+.deal-card.cyan-card { border-left-color: var(--cyan-dim); background: rgba(0,212,255,0.03); border-color: rgba(0,212,255,0.1); }
+.deal-card.amber-card { border-left-color: var(--amber); background: rgba(255,170,0,0.03); border-color: rgba(255,170,0,0.1); }
+.deal-card.won-card { border-left-color: var(--green); background: rgba(0,255,65,0.05); border-color: rgba(0,255,65,0.2); }
+.deal-card.lost-card { border-left-color: var(--red); background: rgba(255,58,58,0.03); border-color: rgba(255,58,58,0.1); }
+
+.deal-company {
+  color: var(--text);
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+
+.deal-meta {
+  color: var(--text-dim);
+  font-size: 8px;
+}
+
+.deal-amount {
+  color: var(--cyan);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.kanban-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--border);
+}
+
+.kanban-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-dim), var(--cyan-dim));
+  transition: width 1.5s ease;
+}
+
+/* ═══════════════ BOTTOM GRID ═══════════════ */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 2.2fr 1.8fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mid-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+/* ═══════════════ AGENT OPERATIONS ═══════════════ */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.agent-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 10px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.agent-card.active-card {
+  border-color: rgba(0,255,65,0.25);
+}
+
+.agent-card.active-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(0,255,65,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.agent-card:hover { border-color: rgba(0,212,255,0.35); }
+
+.agent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.agent-icon {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  background: rgba(0,255,65,0.04);
+  flex-shrink: 0;
+}
+
+.agent-status {
+  font-family: var(--font-head);
+  font-size: 8px;
+  letter-spacing: 2px;
+  padding: 2px 6px;
+  font-weight: 700;
+}
+
+.agent-status.active {
+  color: var(--green);
+  background: rgba(0,255,65,0.1);
+  border: 1px solid rgba(0,255,65,0.3);
+  animation: status-pulse 2s ease infinite;
+}
+
+.agent-status.idle {
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+@keyframes status-pulse {
+  0%,100%{box-shadow:0 0 0 rgba(0,255,65,0.3)}
+  50%{box-shadow:0 0 8px rgba(0,255,65,0.3)}
+}
+
+.agent-name {
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+  line-height: 1.2;
+}
+
+.agent-role {
+  font-size: 8px;
+  color: var(--cyan-dim);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.agent-action {
+  font-size: 8px;
+  color: var(--text-dim);
+  line-height: 1.4;
+  border-top: 1px solid var(--border);
+  padding-top: 5px;
+  letter-spacing: 0.5px;
+}
+
+.agent-tasks {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+  margin-top: 4px;
+}
+
+/* ═══════════════ SCORING ENGINE ═══════════════ */
+.scoring-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px;
+}
+
+.score-bars {
+  margin-bottom: 12px;
+}
+
+.score-dim {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.score-dim-label {
+  font-family: var(--font-head);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  width: 100px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.score-bar-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(0,255,65,0.07);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+
+.score-bar-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 3px;
+  filter: blur(2px);
+  background: inherit;
+  opacity: 0.8;
+}
+
+.score-bar-fill.green { background: linear-gradient(90deg, var(--green-dim), var(--green)); }
+.score-bar-fill.cyan { background: linear-gradient(90deg, var(--cyan-dim), var(--cyan)); }
+.score-bar-fill.amber { background: linear-gradient(90deg, #cc8800, var(--amber)); }
+.score-bar-fill.purple { background: linear-gradient(90deg, #8844cc, #aa66ff); }
+
+.score-pct {
+  font-size: 10px;
+  color: var(--green);
+  width: 30px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.lead-queue {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.lead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(0,255,65,0.05);
+}
+
+.lead-row:last-child { border-bottom: none; }
+
+.lead-company {
+  font-size: 9px;
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: 1px;
+  width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lead-cat {
+  font-size: 8px;
+  color: var(--text-dim);
+  width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lead-score-bar {
+  width: 60px;
+  height: 4px;
+  background: rgba(0,255,65,0.07);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.lead-score-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-dim), var(--green));
+}
+
+.lead-score-val {
+  font-size: 10px;
+  color: var(--green);
+  font-weight: 700;
+  width: 28px;
+  text-align: right;
+}
+
+.lead-qual {
+  font-size: 7px;
+  letter-spacing: 1px;
+  padding: 1px 5px;
+  font-family: var(--font-head);
+  font-weight: 700;
+}
+
+.qual-yes { color: var(--green); border: 1px solid rgba(0,255,65,0.3); background: rgba(0,255,65,0.07); }
+.qual-no { color: var(--red); border: 1px solid rgba(255,58,58,0.3); background: rgba(255,58,58,0.05); }
+
+/* ═══════════════ SUPPLIER NETWORK ═══════════════ */
+.supplier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.supplier-item {
+  background: rgba(0,255,65,0.02);
+  border: 1px solid var(--border);
+  padding: 10px;
+  transition: all 0.3s;
+}
+
+.supplier-item:hover { border-color: rgba(0,212,255,0.3); }
+
+.supplier-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.supplier-name {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+}
+
+.tier-badge {
+  font-family: var(--font-head);
+  font-size: 7px;
+  letter-spacing: 2px;
+  padding: 2px 7px;
+  font-weight: 700;
+}
+
+.tier-preferred { color: var(--amber); border: 1px solid rgba(255,170,0,0.4); background: rgba(255,170,0,0.08); }
+.tier-verified { color: var(--cyan); border: 1px solid rgba(0,212,255,0.4); background: rgba(0,212,255,0.08); }
+.tier-standard { color: var(--text-dim); border: 1px solid var(--border); }
+
+.supplier-metrics {
+  display: flex;
+  gap: 12px;
+}
+
+.sup-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sup-metric-label {
+  font-size: 7px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.sup-metric-val {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.reliability-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.rel-track {
+  flex: 1;
+  height: 3px;
+  background: rgba(0,255,65,0.07);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.rel-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-dim), var(--green));
+}
+
+.rel-label {
+  font-size: 8px;
+  color: var(--text-dim);
+  width: 50px;
+  text-align: right;
+}
+
+/* ═══════════════ REVENUE INTELLIGENCE ═══════════════ */
+.revenue-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px;
+}
+
+.chart-container {
+  width: 100%;
+  height: 120px;
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.chart-container svg {
+  width: 100%;
+  height: 100%;
+}
+
+.chart-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-top: 3px;
+}
+
+.cat-bars {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 4px;
+  margin-top: 10px;
+}
+
+.cat-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.cat-bar {
+  width: 100%;
+  min-height: 3px;
+  position: relative;
+  transition: height 1s ease;
+}
+
+.cat-bar.g { background: linear-gradient(180deg, var(--green), var(--green-dim)); }
+.cat-bar.c { background: linear-gradient(180deg, var(--cyan), var(--cyan-dim)); }
+.cat-bar.a { background: linear-gradient(180deg, var(--amber), #cc8800); }
+.cat-bar.p { background: linear-gradient(180deg, #aa66ff, #8844cc); }
+.cat-bar.r { background: linear-gradient(180deg, #ff6644, #cc3322); }
+
+.cat-name {
+  font-size: 7px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+/* ═══════════════ NEGOTIATION FEED ═══════════════ */
+.feed-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px;
+  overflow: hidden;
+}
+
+.feed-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.feed-item {
+  display: flex;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(0,255,65,0.05);
+  animation: feed-slide 0.4s ease forwards;
+  opacity: 0;
+}
+
+@keyframes feed-slide {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.feed-time {
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  white-space: nowrap;
+  width: 50px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.feed-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.feed-dot.g { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.feed-dot.c { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+.feed-dot.a { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+.feed-dot.r { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+.feed-content {
+  flex: 1;
+}
+
+.feed-actor {
+  font-family: var(--font-head);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 1px;
+  margin-bottom: 1px;
+}
+
+.feed-msg {
+  font-size: 8px;
+  color: var(--text-dim);
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+}
+
+.feed-tag {
+  font-size: 7px;
+  padding: 1px 5px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.tag-g { color: var(--green); border: 1px solid rgba(0,255,65,0.3); background: rgba(0,255,65,0.06); }
+.tag-c { color: var(--cyan); border: 1px solid rgba(0,212,255,0.3); background: rgba(0,212,255,0.06); }
+.tag-a { color: var(--amber); border: 1px solid rgba(255,170,0,0.3); background: rgba(255,170,0,0.06); }
+.tag-r { color: var(--red); border: 1px solid rgba(255,58,58,0.3); background: rgba(255,58,58,0.06); }
+.tag-p { color: #aa66ff; border: 1px solid rgba(170,102,255,0.3); background: rgba(170,102,255,0.06); }
+
+/* ═══════════════ SYSTEM MODULES FOOTER ═══════════════ */
+.modules-footer {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.module-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.module-indicator {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.module-indicator.on { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse-dot 2s ease infinite; }
+.module-indicator.standby { background: var(--amber); box-shadow: 0 0 4px var(--amber); }
+
+.module-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.module-name {
+  font-family: var(--font-head);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.module-val {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1.1;
+}
+
+/* ═══════════════ SECTION SPACING ═══════════════ */
+.section { margin-bottom: 14px; }
+
+/* CORNER DECORATIONS */
+.corner-deco {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-color: var(--green-dim);
+  border-style: solid;
+}
+.corner-deco.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.corner-deco.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.corner-deco.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.corner-deco.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+/* ANIMATED SCAN LINE */
+.panel-scan {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,65,0.6), transparent);
+  animation: scan-move 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scan-move {
+  0% { top: 0; opacity: 0; }
+  5% { opacity: 1; }
+  95% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* Counter animation */
+@keyframes count-up {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+.counting { animation: count-up 0.1s ease forwards; }
+
+/* Glitch effect on brand name */
+@keyframes glitch {
+  0%,100%{text-shadow:0 0 20px var(--green),0 0 40px rgba(0,255,65,0.3)}
+  3%{text-shadow:-2px 0 var(--cyan),2px 0 var(--red),0 0 20px var(--green)}
+  6%{text-shadow:0 0 20px var(--green),0 0 40px rgba(0,255,65,0.3)}
+  93%{text-shadow:0 0 20px var(--green),0 0 40px rgba(0,255,65,0.3)}
+  96%{text-shadow:2px 0 var(--cyan),-2px 0 var(--red),0 0 20px var(--green)}
+  99%{text-shadow:0 0 20px var(--green),0 0 40px rgba(0,255,65,0.3)}
+}
+
+.brand-name { animation: glitch 8s ease infinite; }
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media (max-width: 1400px) {
+  .telemetry-row { grid-template-columns: repeat(3, 1fr); }
+  .kanban-grid { grid-template-columns: repeat(4, 1fr); }
+  .agents-grid { grid-template-columns: repeat(4, 1fr); }
+  .modules-footer { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-name">HARNEO <span>NEXUS</span> PRIME</div>
+      <div class="brand-sub">AUTONOMOUS B2B BROKERAGE OPERATING SYSTEM · v2.4.1</div>
+    </div>
+    <div class="topbar-center">
+      <nav class="nav-items">
+        <div class="nav-item active">DASHBOARD</div>
+        <div class="nav-item">PIPELINE</div>
+        <div class="nav-item">AGENTS</div>
+        <div class="nav-item">REVENUE</div>
+        <div class="nav-item">CONFIG</div>
+      </nav>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        SYSTEM ONLINE
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="live-clock">--:--:--</div>
+      <div id="live-date">LOADING...</div>
+    </div>
+  </header>
+
+  <!-- TELEMETRY ROW -->
+  <div class="section" style="margin-top:12px">
+    <div class="section-header">
+      <div class="section-label">PIPELINE TELEMETRY</div>
+      <div class="section-line"></div>
+      <div class="section-badge">LIVE</div>
+    </div>
+    <div class="telemetry-row">
+      <div class="metric-card">
+        <div class="corner-deco tl"></div><div class="corner-deco tr"></div>
+        <div class="corner-deco bl"></div><div class="corner-deco br"></div>
+        <div class="metric-label">TOTAL DEALS</div>
+        <div class="metric-value" id="m1">247</div>
+        <div class="metric-change up">▲ 14 this week</div>
+        <div class="sparkline-wrap"><svg id="sp1" viewBox="0 0 100 28" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="metric-card">
+        <div class="corner-deco tl"></div><div class="corner-deco tr"></div>
+        <div class="corner-deco bl"></div><div class="corner-deco br"></div>
+        <div class="metric-label">ACTIVE PIPELINE</div>
+        <div class="metric-value cyan" id="m2">$1.84M</div>
+        <div class="metric-change up">▲ $210K vs last week</div>
+        <div class="sparkline-wrap"><svg id="sp2" viewBox="0 0 100 28" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="metric-card">
+        <div class="corner-deco tl"></div><div class="corner-deco tr"></div>
+        <div class="corner-deco bl"></div><div class="corner-deco br"></div>
+        <div class="metric-label">CLOSED WON</div>
+        <div class="metric-value" id="m3">89</div>
+        <div class="metric-change up">▲ 7 this week</div>
+        <div class="sparkline-wrap"><svg id="sp3" viewBox="0 0 100 28" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="metric-card">
+        <div class="corner-deco tl"></div><div class="corner-deco tr"></div>
+        <div class="corner-deco bl"></div><div class="corner-deco br"></div>
+        <div class="metric-label">CONVERSION RATE</div>
+        <div class="metric-value amber" id="m4">36.1%</div>
+        <div class="metric-change up">▲ 2.3pp vs last month</div>
+        <div class="sparkline-wrap"><svg id="sp4" viewBox="0 0 100 28" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="metric-card">
+        <div class="corner-deco tl"></div><div class="corner-deco tr"></div>
+        <div class="corner-deco bl"></div><div class="corner-deco br"></div>
+        <div class="metric-label">AVG MARGIN</div>
+        <div class="metric-value" id="m5">18.4%</div>
+        <div class="metric-change down">▼ 0.6pp vs target</div>
+        <div class="sparkline-wrap"><svg id="sp5" viewBox="0 0 100 28" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="metric-card">
+        <div class="corner-deco tl"></div><div class="corner-deco tr"></div>
+        <div class="corner-deco bl"></div><div class="corner-deco br"></div>
+        <div class="metric-label">REVENUE MTD</div>
+        <div class="metric-value cyan" id="m6">$412K</div>
+        <div class="metric-change up">▲ 31% vs prev month</div>
+        <div class="sparkline-wrap"><svg id="sp6" viewBox="0 0 100 28" preserveAspectRatio="none"></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEAL PIPELINE KANBAN -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">DEAL PIPELINE</div>
+      <div class="section-line"></div>
+      <div class="section-badge">247 ACTIVE</div>
+    </div>
+    <div class="kanban-grid">
+      <!-- PROSPECTING -->
+      <div class="kanban-col">
+        <div class="panel-scan"></div>
+        <div class="kanban-header">
+          <div class="kanban-stage">PROSPECTING</div>
+          <div class="kanban-count">34</div>
+        </div>
+        <div class="deal-card">
+          <div class="deal-company">NEXGEN STEEL</div>
+          <div class="deal-meta">Industrial Fasteners</div>
+          <div class="deal-amount">~$45K</div>
+        </div>
+        <div class="deal-card">
+          <div class="deal-company">EUROCHEM AG</div>
+          <div class="deal-meta">Specialty Chemicals</div>
+          <div class="deal-amount">~$120K</div>
+        </div>
+        <div class="kanban-bar"><div class="kanban-bar-fill" style="width:14%"></div></div>
+      </div>
+      <!-- QUALIFIED -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-stage">QUALIFIED</div>
+          <div class="kanban-count cyan-c">28</div>
+        </div>
+        <div class="deal-card cyan-card">
+          <div class="deal-company">AXIOM METALS</div>
+          <div class="deal-meta">Aluminium Extrusions</div>
+          <div class="deal-amount">$87K | Score: 74</div>
+        </div>
+        <div class="deal-card cyan-card">
+          <div class="deal-company">FASTCO INTL</div>
+          <div class="deal-meta">Bolts & Fixings</div>
+          <div class="deal-amount">$33K | Score: 68</div>
+        </div>
+        <div class="kanban-bar"><div class="kanban-bar-fill" style="width:29%"></div></div>
+      </div>
+      <!-- SUPPLIER MATCHED -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-stage">SUPPLIER MATCHED</div>
+          <div class="kanban-count cyan-c">19</div>
+        </div>
+        <div class="deal-card amber-card">
+          <div class="deal-company">POLYPLAS CORP</div>
+          <div class="deal-meta">Engineering Plastics</div>
+          <div class="deal-amount">$156K | 94pt match</div>
+        </div>
+        <div class="deal-card amber-card">
+          <div class="deal-company">VIBRO TECH</div>
+          <div class="deal-meta">Precision Parts</div>
+          <div class="deal-amount">$62K | 87pt match</div>
+        </div>
+        <div class="kanban-bar"><div class="kanban-bar-fill" style="width:43%"></div></div>
+      </div>
+      <!-- NEGOTIATING -->
+      <div class="kanban-col negotiating">
+        <div class="panel-scan"></div>
+        <div class="kanban-header">
+          <div class="kanban-stage">NEGOTIATING</div>
+          <div class="kanban-count cyan-c">12</div>
+        </div>
+        <div class="deal-card cyan-card">
+          <div class="deal-company">KRAFTWERK IND</div>
+          <div class="deal-meta">Electronic Components</div>
+          <div class="deal-amount">$284K | 19.2% margin</div>
+        </div>
+        <div class="deal-card cyan-card">
+          <div class="deal-company">DELTACORE SRL</div>
+          <div class="deal-meta">Hydraulic Systems</div>
+          <div class="deal-amount">$98K | 17.8% margin</div>
+        </div>
+        <div class="kanban-bar"><div class="kanban-bar-fill" style="width:57%"></div></div>
+      </div>
+      <!-- PROPOSAL SENT -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-stage">PROPOSAL SENT</div>
+          <div class="kanban-count amber" style="color:var(--amber);text-shadow:0 0 10px rgba(255,170,0,0.4)">8</div>
+        </div>
+        <div class="deal-card amber-card">
+          <div class="deal-company">APEX ROBOTICS</div>
+          <div class="deal-meta">Servo Motors</div>
+          <div class="deal-amount">$412K | 21.4% margin</div>
+        </div>
+        <div class="deal-card amber-card">
+          <div class="deal-company">TITAN FORGE</div>
+          <div class="deal-meta">Steel Castings</div>
+          <div class="deal-amount">$178K | 16.9% margin</div>
+        </div>
+        <div class="kanban-bar"><div class="kanban-bar-fill" style="width:71%"></div></div>
+      </div>
+      <!-- CLOSED WON -->
+      <div class="kanban-col won">
+        <div class="kanban-header">
+          <div class="kanban-stage">CLOSED WON</div>
+          <div class="kanban-count won-c">89</div>
+        </div>
+        <div class="deal-card won-card">
+          <div class="deal-company">NORDEX SUPPLY</div>
+          <div class="deal-meta">Marine Fittings</div>
+          <div class="deal-amount">$221K ✓ PAID</div>
+        </div>
+        <div class="deal-card won-card">
+          <div class="deal-company">OPTIK SYSTEMS</div>
+          <div class="deal-meta">Optical Sensors</div>
+          <div class="deal-amount">$88K ✓ PAID</div>
+        </div>
+        <div class="kanban-bar"><div class="kanban-bar-fill" style="width:86%;background:linear-gradient(90deg,var(--green-dim),var(--green))"></div></div>
+      </div>
+      <!-- CLOSED LOST -->
+      <div class="kanban-col lost">
+        <div class="kanban-header">
+          <div class="kanban-stage">CLOSED LOST</div>
+          <div class="kanban-count lost-c">57</div>
+        </div>
+        <div class="deal-card lost-card">
+          <div class="deal-company">GLOBALPARTS</div>
+          <div class="deal-meta">Budget withdrawn</div>
+          <div class="deal-amount" style="color:var(--red)">$67K ✗</div>
+        </div>
+        <div class="deal-card lost-card">
+          <div class="deal-company">MEDICORE LTD</div>
+          <div class="deal-meta">Competitor pricing</div>
+          <div class="deal-amount" style="color:var(--red)">$44K ✗</div>
+        </div>
+        <div class="kanban-bar"><div class="kanban-bar-fill" style="width:100%;background:linear-gradient(90deg,#661111,var(--red))"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENT OPERATIONS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">AGENT OPERATIONS</div>
+      <div class="section-line"></div>
+      <div class="section-badge">7 AGENTS DEPLOYED</div>
+    </div>
+    <div class="agents-grid">
+      <div class="agent-card active-card">
+        <div class="agent-header">
+          <div class="agent-icon">⚡</div>
+          <div class="agent-status active">ACTIVE</div>
+        </div>
+        <div class="agent-name">DEAL COMMANDER</div>
+        <div class="agent-role">PIPELINE ORCHESTRATOR</div>
+        <div class="agent-tasks">12</div>
+        <div class="agent-action">Routing 3 qualified leads to supplier-matcher. Monitoring $284K Kraftwerk negotiation.</div>
+      </div>
+      <div class="agent-card active-card">
+        <div class="agent-header">
+          <div class="agent-icon">🔍</div>
+          <div class="agent-status active">ACTIVE</div>
+        </div>
+        <div class="agent-name">DEMAND SCOUT</div>
+        <div class="agent-role">SIGNAL DETECTOR</div>
+        <div class="agent-tasks">8</div>
+        <div class="agent-action">Scanning 14 RFQ portals. Detected 3 high-urgency leads in EU industrial sector.</div>
+      </div>
+      <div class="agent-card active-card">
+        <div class="agent-header">
+          <div class="agent-icon">🎯</div>
+          <div class="agent-status active">ACTIVE</div>
+        </div>
+        <div class="agent-name">QUALIFICATION</div>
+        <div class="agent-role">LEAD GATEKEEPER</div>
+        <div class="agent-tasks">5</div>
+        <div class="agent-action">Processing batch of 11 leads. Rejected 4 below threshold. 7 advancing to pipeline.</div>
+      </div>
+      <div class="agent-card active-card">
+        <div class="agent-header">
+          <div class="agent-icon">🔗</div>
+          <div class="agent-status active">ACTIVE</div>
+        </div>
+        <div class="agent-name">SUPPLIER MATCHER</div>
+        <div class="agent-role">MATCHMAKING AI</div>
+        <div class="agent-tasks">4</div>
+        <div class="agent-action">Matched PolyPlas to FastBolt Ind (94pt). Checking capacity for Vibro Tech order.</div>
+      </div>
+      <div class="agent-card active-card">
+        <div class="agent-header">
+          <div class="agent-icon">💬</div>
+          <div class="agent-status active">ACTIVE</div>
+        </div>
+        <div class="agent-name">NEGOTIATION</div>
+        <div class="agent-role">AI CLOSER</div>
+        <div class="agent-tasks">3</div>
+        <div class="agent-action">Anchored Kraftwerk at $2.18/unit. Buyer countered. Applied scarcity trigger.</div>
+      </div>
+      <div class="agent-card active-card">
+        <div class="agent-header">
+          <div class="agent-icon">📋</div>
+          <div class="agent-status active">ACTIVE</div>
+        </div>
+        <div class="agent-name">DEAL EXECUTOR</div>
+        <div class="agent-role">FULFILMENT ENGINE</div>
+        <div class="agent-tasks">6</div>
+        <div class="agent-action">Sent Apex Robotics proposal ($412K). Awaiting PO confirmation. Contract drafted.</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-header">
+          <div class="agent-icon">📊</div>
+          <div class="agent-status idle">IDLE</div>
+        </div>
+        <div class="agent-name">REVENUE ANALYST</div>
+        <div class="agent-role">INTELLIGENCE ENGINE</div>
+        <div class="agent-tasks" style="color:var(--text-dim)">2</div>
+        <div class="agent-action">Last report: 14:32. Conversion up 2.3pp. Flagged 3 stalled deals for review.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIDDLE ROW: Scoring + Supplier + Revenue + Feed -->
+  <div class="bottom-grid">
+
+    <!-- SCORING ENGINE + FEED -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <!-- LEAD SCORING ENGINE -->
+      <div class="scoring-panel">
+        <div class="panel-title">LEAD SCORING ENGINE</div>
+        <div class="score-bars">
+          <div class="score-dim">
+            <div class="score-dim-label">URGENCY</div>
+            <div class="score-bar-track"><div class="score-bar-fill green" id="sb1" style="width:0%"></div></div>
+            <div class="score-pct">30%</div>
+          </div>
+          <div class="score-dim">
+            <div class="score-dim-label">BUDGET</div>
+            <div class="score-bar-track"><div class="score-bar-fill cyan" id="sb2" style="width:0%"></div></div>
+            <div class="score-pct">30%</div>
+          </div>
+          <div class="score-dim">
+            <div class="score-dim-label">QUANTITY</div>
+            <div class="score-bar-track"><div class="score-bar-fill amber" id="sb3" style="width:0%"></div></div>
+            <div class="score-pct">20%</div>
+          </div>
+          <div class="score-dim">
+            <div class="score-dim-label">RESP. PROB.</div>
+            <div class="score-bar-track"><div class="score-bar-fill purple" id="sb4" style="width:0%"></div></div>
+            <div class="score-pct">20%</div>
+          </div>
+        </div>
+        <div class="lead-queue">
+          <div class="panel-title" style="margin-bottom:8px">RECENT LEAD QUEUE</div>
+          <div class="lead-row">
+            <div class="lead-company">KRAFTWERK IND</div>
+            <div class="lead-cat">Electronics</div>
+            <div class="lead-score-bar"><div class="lead-score-fill" style="width:91%"></div></div>
+            <div class="lead-score-val" style="color:var(--green)">91</div>
+            <div class="lead-qual qual-yes">QUAL</div>
+          </div>
+          <div class="lead-row">
+            <div class="lead-company">APEX ROBOTICS</div>
+            <div class="lead-cat">Automation</div>
+            <div class="lead-score-bar"><div class="lead-score-fill" style="width:87%"></div></div>
+            <div class="lead-score-val" style="color:var(--green)">87</div>
+            <div class="lead-qual qual-yes">QUAL</div>
+          </div>
+          <div class="lead-row">
+            <div class="lead-company">NORDEX SUPPLY</div>
+            <div class="lead-cat">Marine</div>
+            <div class="lead-score-bar"><div class="lead-score-fill" style="width:76%"></div></div>
+            <div class="lead-score-val">76</div>
+            <div class="lead-qual qual-yes">QUAL</div>
+          </div>
+          <div class="lead-row">
+            <div class="lead-company">GLOBALPARTS</div>
+            <div class="lead-cat">General</div>
+            <div class="lead-score-bar"><div class="lead-score-fill" style="width:31%;background:var(--red)"></div></div>
+            <div class="lead-score-val" style="color:var(--red)">31</div>
+            <div class="lead-qual qual-no">REJ</div>
+          </div>
+          <div class="lead-row">
+            <div class="lead-company">VIBRO TECH</div>
+            <div class="lead-cat">Precision</div>
+            <div class="lead-score-bar"><div class="lead-score-fill" style="width:68%"></div></div>
+            <div class="lead-score-val">68</div>
+            <div class="lead-qual qual-yes">QUAL</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEGOTIATION FEED -->
+      <div class="feed-panel">
+        <div class="panel-title">LIVE NEGOTIATION FEED</div>
+        <div class="feed-stream" id="feed-stream">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- REVENUE INTELLIGENCE -->
+    <div class="revenue-panel">
+      <div class="panel-title">REVENUE INTELLIGENCE — 12W TREND</div>
+      <div class="chart-container">
+        <svg id="revenue-chart" viewBox="0 0 300 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(0,255,65,0.3)"/>
+              <stop offset="100%" stop-color="rgba(0,255,65,0.0)"/>
+            </linearGradient>
+            <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(0,212,255,0.2)"/>
+              <stop offset="100%" stop-color="rgba(0,212,255,0.0)"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <line x1="0" y1="25" x2="300" y2="25" stroke="rgba(0,255,65,0.08)" stroke-width="0.5"/>
+          <line x1="0" y1="50" x2="300" y2="50" stroke="rgba(0,255,65,0.08)" stroke-width="0.5"/>
+          <line x1="0" y1="75" x2="300" y2="75" stroke="rgba(0,255,65,0.08)" stroke-width="0.5"/>
+          <!-- Revenue fill -->
+          <path id="rev-fill" fill="url(#revGrad)" opacity="0.8"/>
+          <!-- Revenue line -->
+          <path id="rev-line" fill="none" stroke="#00ff41" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Margin line -->
+          <path id="margin-line" fill="none" stroke="#00d4ff" stroke-width="1" stroke-dasharray="3,2" stroke-linejoin="round"/>
+          <!-- Data points -->
+          <g id="rev-dots"></g>
+        </svg>
+      </div>
+      <div class="chart-label-row" id="rev-labels"></div>
+
+      <div class="panel-title" style="margin-top:10px;margin-bottom:6px">TOP PRODUCT CATEGORIES</div>
+      <div class="cat-bars" id="cat-bars">
+        <div class="cat-bar-wrap"><div class="cat-bar g" style="height:52px"></div><div class="cat-name">FASTNRS</div></div>
+        <div class="cat-bar-wrap"><div class="cat-bar c" style="height:38px"></div><div class="cat-name">ELECTRNC</div></div>
+        <div class="cat-bar-wrap"><div class="cat-bar a" style="height:44px"></div><div class="cat-name">METALS</div></div>
+        <div class="cat-bar-wrap"><div class="cat-bar p" style="height:28px"></div><div class="cat-name">PLASTICS</div></div>
+        <div class="cat-bar-wrap"><div class="cat-bar r" style="height:19px"></div><div class="cat-name">HYDRAULC</div></div>
+      </div>
+    </div>
+
+    <!-- SUPPLIER NETWORK -->
+    <div>
+      <div style="background:var(--panel);border:1px solid var(--border);padding:14px">
+        <div class="panel-title">SUPPLIER NETWORK</div>
+        <div class="supplier-list">
+          <div class="supplier-item">
+            <div class="supplier-top">
+              <div class="supplier-name">FASTBOLT IND.</div>
+              <div class="tier-badge tier-preferred">PREFERRED</div>
+            </div>
+            <div class="supplier-metrics">
+              <div class="sup-metric">
+                <div class="sup-metric-label">MARGIN</div>
+                <div class="sup-metric-val">20%</div>
+              </div>
+              <div class="sup-metric">
+                <div class="sup-metric-label">LEAD</div>
+                <div class="sup-metric-val">5D</div>
+              </div>
+              <div class="sup-metric">
+                <div class="sup-metric-label">MOQ</div>
+                <div class="sup-metric-val">1K</div>
+              </div>
+            </div>
+            <div class="reliability-bar">
+              <div class="rel-label" style="font-family:var(--font-head);font-size:8px;color:var(--text-dim);text-align:left">RELIABILITY</div>
+              <div class="rel-track"><div class="rel-fill" style="width:95%"></div></div>
+              <div class="rel-label">95/100</div>
+            </div>
+          </div>
+          <div class="supplier-item">
+            <div class="supplier-top">
+              <div class="supplier-name">KOENIG METALS</div>
+              <div class="tier-badge tier-verified">VERIFIED</div>
+            </div>
+            <div class="supplier-metrics">
+              <div class="sup-metric">
+                <div class="sup-metric-label">MARGIN</div>
+                <div class="sup-metric-val">15%</div>
+              </div>
+              <div class="sup-metric">
+                <div class="sup-metric-label">LEAD</div>
+                <div class="sup-metric-val">8D</div>
+              </div>
+              <div class="sup-metric">
+                <div class="sup-metric-label">MOQ</div>
+                <div class="sup-metric-val">500</div>
+              </div>
+            </div>
+            <div class="reliability-bar">
+              <div class="rel-label" style="font-family:var(--font-head);font-size:8px;color:var(--text-dim);text-align:left">RELIABILITY</div>
+              <div class="rel-track"><div class="rel-fill" style="width:82%"></div></div>
+              <div class="rel-label">82/100</div>
+            </div>
+          </div>
+          <div class="supplier-item">
+            <div class="supplier-top">
+              <div class="supplier-name">DELTA ELECTRO</div>
+              <div class="tier-badge tier-verified">VERIFIED</div>
+            </div>
+            <div class="supplier-metrics">
+              <div class="sup-metric">
+                <div class="sup-metric-label">MARGIN</div>
+                <div class="sup-metric-val">17%</div>
+              </div>
+              <div class="sup-metric">
+                <div class="sup-metric-label">LEAD</div>
+                <div class="sup-metric-val">12D</div>
+              </div>
+              <div class="sup-metric">
+                <div class="sup-metric-label">MOQ</div>
+                <div class="sup-metric-val">200</div>
+              </div>
+            </div>
+            <div class="reliability-bar">
+              <div class="rel-label" style="font-family:var(--font-head);font-size:8px;color:var(--text-dim);text-align:left">RELIABILITY</div>
+              <div class="rel-track"><div class="rel-fill" style="width:78%"></div></div>
+              <div class="rel-label">78/100</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SYSTEM MODULES FOOTER -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">SYSTEM MODULES</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="modules-footer">
+      <div class="module-card">
+        <div class="module-indicator on"></div>
+        <div class="module-info">
+          <div class="module-name">DEMAND ENGINE</div>
+          <div class="module-val">34 SIGNALS</div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-indicator on"></div>
+        <div class="module-info">
+          <div class="module-name">QUALIFICATION</div>
+          <div class="module-val">89% ACCURACY</div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-indicator on"></div>
+        <div class="module-info">
+          <div class="module-name">SUPPLIER MATCH</div>
+          <div class="module-val">47 SUPPLIERS</div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-indicator on"></div>
+        <div class="module-info">
+          <div class="module-name">AI NEGOTIATION</div>
+          <div class="module-val">12 ACTIVE</div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-indicator on"></div>
+        <div class="module-info">
+          <div class="module-name">DEAL EXECUTION</div>
+          <div class="module-val">$412K MTD</div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-indicator on"></div>
+        <div class="module-info">
+          <div class="module-name">REV. INTEL</div>
+          <div class="module-val">18.4% MARGIN</div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-indicator on"></div>
+        <div class="module-info">
+          <div class="module-name">AUTONOMOUS OPS</div>
+          <div class="module-val">99.2% UPTIME</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// LIVE CLOCK
+// ═══════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-clock').textContent =
+    now.toTimeString().slice(0,8);
+  document.getElementById('live-date').textContent =
+    now.toDateString().toUpperCase() + ' · UTC' + (now.getTimezoneOffset()<0?'+':'-') +
+    String(Math.abs(now.getTimezoneOffset()/60)).padStart(2,'0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ═══════════════════════════════════════════
+// SPARKLINES
+// ═══════════════════════════════════════════
+function makeSparkline(svgId, data, color) {
+  const svg = document.getElementById(svgId);
+  const w = 100, h = 28;
+  const min = Math.min(...data), max = Math.max(...data);
+  const xStep = w / (data.length - 1);
+  const pts = data.map((v,i) => {
+    const x = i * xStep;
+    const y = h - ((v - min) / (max - min || 1)) * (h - 4) - 2;
+    return [x,y];
+  });
+  const lineD = pts.map((p,i) => (i===0?'M':'L') + p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const fillD = lineD + ' L'+pts[pts.length-1][0].toFixed(1)+','+h+' L0,'+h+' Z';
+  const gId = 'sg'+svgId;
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="${gId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${fillD}" fill="url(#${gId})"/>
+    <path d="${lineD}" fill="none" stroke="${color}" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="2"
+      fill="${color}" filter="url(#glow)"/>
+  `;
+}
+
+const sparkData = {
+  sp1: [180,195,201,188,210,225,219,234,241,238,245,247],
+  sp2: [1.1,1.2,1.3,1.25,1.4,1.55,1.6,1.7,1.75,1.78,1.82,1.84],
+  sp3: [48,52,55,59,61,66,71,75,78,82,86,89],
+  sp4: [29,30,31,32,30,33,34,33,35,35,36,36.1],
+  sp5: [20,19.5,19,18.8,19.2,18.9,18.6,18.5,18.7,18.5,18.4,18.4],
+  sp6: [180,210,195,230,250,270,295,310,340,370,395,412]
+};
+
+makeSparkline('sp1', sparkData.sp1, '#00ff41');
+makeSparkline('sp2', sparkData.sp2, '#00d4ff');
+makeSparkline('sp3', sparkData.sp3, '#00ff41');
+makeSparkline('sp4', sparkData.sp4, '#ffaa00');
+makeSparkline('sp5', sparkData.sp5, '#00ff41');
+makeSparkline('sp6', sparkData.sp6, '#00d4ff');
+
+// ═══════════════════════════════════════════
+// REVENUE CHART
+// ═══════════════════════════════════════════
+const revData = [28,35,42,38,51,60,72,68,82,91,103,412];
+const marginData = [4.8,6.1,7.4,6.5,9.2,10.8,13.1,11.9,15.2,16.8,19.4,75.8];
+const weeks = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'];
+
+function buildRevenueChart() {
+  const w = 300, h = 100;
+  const pad = 10;
+  const maxRev = Math.max(...revData);
+  const maxMrg = Math.max(...marginData);
+  const n = revData.length;
+  const xStep = (w - pad*2) / (n - 1);
+
+  const revPts = revData.map((v,i) => {
+    const x = pad + i * xStep;
+    const y = h - pad - ((v / maxRev) * (h - pad*2));
+    return [x.toFixed(1), y.toFixed(1)];
+  });
+
+  const mrgPts = marginData.map((v,i) => {
+    const x = pad + i * xStep;
+    const y = h - pad - ((v / maxMrg) * (h - pad*2));
+    return [x.toFixed(1), y.toFixed(1)];
+  });
+
+  const revLineD = revPts.map((p,i) => (i===0?'M':'L')+p.join(',')).join(' ');
+  const revFillD = revLineD + ' L'+revPts[n-1][0]+','+(h-pad)+' L'+pad+','+(h-pad)+' Z';
+  const mrgLineD = mrgPts.map((p,i) => (i===0?'M':'L')+p.join(',')).join(' ');
+
+  document.getElementById('rev-fill').setAttribute('d', revFillD);
+  document.getElementById('rev-line').setAttribute('d', revLineD);
+  document.getElementById('margin-line').setAttribute('d', mrgLineD);
+
+  const dotsG = document.getElementById('rev-dots');
+  dotsG.innerHTML = '';
+  revPts.forEach((p, i) => {
+    if(i === n-1) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]);
+      c.setAttribute('r','2.5'); c.setAttribute('fill','#00ff41');
+      c.style.filter = 'drop-shadow(0 0 3px #00ff41)';
+      dotsG.appendChild(c);
+    }
+  });
+
+  const labelsDiv = document.getElementById('rev-labels');
+  labelsDiv.innerHTML = weeks.map((w,i) => `<span>${i%2===0?w:''}</span>`).join('');
+}
+buildRevenueChart();
+
+// ═══════════════════════════════════════════
+// SCORE BARS ANIMATION
+// ═══════════════════════════════════════════
+setTimeout(() => {
+  document.getElementById('sb1').style.width = '82%';
+  document.getElementById('sb2').style.width = '76%';
+  document.getElementById('sb3').style.width = '68%';
+  document.getElementById('sb4').style.width = '71%';
+}, 300);
+
+// ═══════════════════════════════════════════
+// LIVE FEED
+// ═══════════════════════════════════════════
+const feedEvents = [
+  { time:'14:41:22', actor:'NEGOTIATION-AGENT', msg:'Anchored Kraftwerk at $2.18/unit. Applying 72h price validity pressure.', tag:'NEGOTIATE', tc:'c', dc:'c' },
+  { time:'14:39:55', actor:'QUALIFICATION-AGENT', msg:'Lead EUROCHEM AG scored 84/100. Advancing to qualified. Category: Specialty Chemicals.', tag:'QUALIFIED', tc:'g', dc:'g' },
+  { time:'14:38:10', actor:'DEAL-COMMANDER', msg:'Routing 3 high-score leads to supplier-matcher. Avg score 78.4.', tag:'ROUTE', tc:'g', dc:'g' },
+  { time:'14:36:44', actor:'DEAL-EXECUTOR', msg:'Proposal sent to Apex Robotics. $412,000 total / $88,200 margin (21.4%). Valid 7 days.', tag:'PROPOSAL', tc:'a', dc:'a' },
+  { time:'14:35:02', actor:'DEMAND-SCOUT', msg:'Detected urgent RFQ: Servo motors ASAP. Budget $400K+. Source: rfq-portal.eu', tag:'LEAD', tc:'c', dc:'c' },
+  { time:'14:33:19', actor:'DEAL-EXECUTOR', msg:'CLOSED WON — Nordex Supply Marine Fittings. Revenue $221,000. Margin $39,780.', tag:'CLOSED WON', tc:'g', dc:'g' },
+  { time:'14:31:07', actor:'SUPPLIER-MATCHER', msg:'FastBolt Ind matched to PolyPlas Corp (94pt). Capacity confirmed. Margin est $31,200.', tag:'MATCH', tc:'g', dc:'g' },
+  { time:'14:29:41', actor:'NEGOTIATION-AGENT', msg:'DeltaCore SRL countered at $0.98/unit. Counter-offer: $1.04 + 30-day payment terms.', tag:'COUNTER', tc:'a', dc:'a' },
+  { time:'14:27:55', actor:'QUALIFICATION-AGENT', msg:'Lead GlobalParts REJECTED. Score 31/100. Payment capability limited, no product description.', tag:'REJECTED', tc:'r', dc:'r' },
+  { time:'14:26:12', actor:'REVENUE-ANALYST', msg:'Intelligence: Industrial fasteners 34% close rate. Recommend increased prospecting in EU.', tag:'INTEL', tc:'c', dc:'c' },
+];
+
+function renderFeed() {
+  const stream = document.getElementById('feed-stream');
+  stream.innerHTML = '';
+  feedEvents.slice(0,8).forEach((ev, i) => {
+    const item = document.createElement('div');
+    item.className = 'feed-item';
+    item.style.animationDelay = (i * 0.08) + 's';
+    item.innerHTML = `
+      <div class="feed-time">${ev.time}</div>
+      <div class="feed-dot ${ev.dc}"></div>
+      <div class="feed-content">
+        <div class="feed-actor">${ev.actor}</div>
+        <div class="feed-msg">${ev.msg}</div>
+      </div>
+      <div class="feed-tag tag-${ev.tc}">${ev.tag}</div>
+    `;
+    stream.appendChild(item);
+  });
+}
+renderFeed();
+
+// Simulate live feed updates
+let feedIdx = 0;
+const newEvents = [
+  { time:'NOW', actor:'DEMAND-SCOUT', msg:'New high-urgency signal: 100,000 units stainless steel required. EU buyer. Critical urgency.', tag:'URGENT', tc:'a', dc:'a' },
+  { time:'NOW', actor:'NEGOTIATION-AGENT', msg:'Kraftwerk accepted revised terms. $2.12/unit × 50,000 = $106K. Margin 19.8%. CLOSING.', tag:'CLOSING', tc:'g', dc:'g' },
+  { time:'NOW', actor:'DEAL-EXECUTOR', msg:'Contract generated for Kraftwerk Industrial. Sending for e-signature. Revenue $106,000.', tag:'CONTRACT', tc:'c', dc:'c' },
+];
+
+setInterval(() => {
+  if(feedIdx < newEvents.length) {
+    const now = new Date();
+    const ev = {...newEvents[feedIdx]};
+    ev.time = now.toTimeString().slice(0,8);
+    feedEvents.unshift(ev);
+    feedEvents.pop();
+    renderFeed();
+    feedIdx++;
+  }
+}, 8000);
+
+// ═══════════════════════════════════════════
+// COUNTER ANIMATION
+// ═══════════════════════════════════════════
+function animateValue(el, start, end, duration, prefix='', suffix='') {
+  const range = end - start;
+  const startTime = performance.now();
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const value = Math.round(start + range * ease);
+    el.textContent = prefix + value.toLocaleString() + suffix;
+    if(progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// Animate metrics on load
+setTimeout(() => {
+  // These have special formats so we use the sparkline data end values
+}, 500);
+
+// ═══════════════════════════════════════════
+// MICRO-INTERACTIONS
+// ═══════════════════════════════════════════
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Kanban bar animation
+setTimeout(() => {
+  document.querySelectorAll('.kanban-bar-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => bar.style.width = w, 100);
+  });
+}, 200);
+
+// ═══════════════════════════════════════════
+// DYNAMIC METRIC FLICKER (simulate live updates)
+// ═══════════════════════════════════════════
+const metrics = ['m1','m2','m3','m4','m5','m6'];
+const metricVals = ['247','$1.84M','89','36.1%','18.4%','$412K'];
+
+function flickerRandom() {
+  const idx = Math.floor(Math.random() * 3);
+  const el = document.getElementById(metrics[idx]);
+  el.style.opacity = '0.4';
+  setTimeout(() => {
+    el.style.opacity = '1';
+  }, 100);
+}
+
+setInterval(flickerRandom, 3000);
+
+// ═══════════════════════════════════════════
+// CAT BARS ANIMATION
+// ═══════════════════════════════════════════
+const catBars = document.querySelectorAll('.cat-bar');
+const catHeights = [52, 38, 44, 28, 19];
+catBars.forEach((bar, i) => {
+  bar.style.height = '0px';
+  setTimeout(() => {
+    bar.style.transition = 'height 1s cubic-bezier(0.4,0,0.2,1)';
+    bar.style.height = catHeights[i] + 'px';
+  }, 500 + i * 100);
+});
+</script>
+</body>
+</html>
